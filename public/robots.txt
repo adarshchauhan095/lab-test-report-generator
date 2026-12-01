@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /admin
+Disallow: /editor
+Disallow: /account
+Disallow: /i/
+
+Sitemap: https://invitestudio.example.com/sitemap.xml

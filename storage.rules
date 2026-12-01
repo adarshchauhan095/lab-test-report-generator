@@ -1,0 +1,50 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.admin == true;
+    }
+
+    function isSafeImage() {
+      return request.resource.size > 0
+        && request.resource.size <= 2 * 1024 * 1024
+        && (
+          request.resource.contentType == 'image/jpeg' ||
+          request.resource.contentType == 'image/png' ||
+          request.resource.contentType == 'image/webp'
+        )
+        && !request.resource.contentType.matches('.*svg.*')
+        && !request.resource.contentType.matches('.*html.*');
+    }
+
+    // User uploaded invitation photos (strictly scoped by uid, size <= 2MB, safe raster MIME types only)
+    match /invitations/{userId}/{invitationId}/{assetFile} {
+      allow read: if (isSignedIn() && request.auth.uid == userId)
+        || isAdmin()
+        // Public assets placed under /public-assets/ are served read-only until deleted on expiry
+        || assetFile.matches('pub_.*\\.(webp|jpg|jpeg|png)$');
+
+      allow write: if isSignedIn()
+        && request.auth.uid == userId
+        && isSafeImage()
+        && assetFile.matches('^[a-zA-Z0-9_-]+\\.(webp|jpg|jpeg|png)$');
+
+      allow delete: if (isSignedIn() && request.auth.uid == userId) || isAdmin();
+    }
+
+    // Official admin template previews
+    match /templates/{templateId}/{fileName} {
+      allow read: if true;
+      allow write: if isAdmin() && isSafeImage();
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

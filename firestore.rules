@@ -1,0 +1,109 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.admin == true;
+    }
+
+    function isValidString(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    // User Profiles: owner can read/update non-privileged fields; role/status changes require Admin SDK
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId)
+        && request.resource.data.role == 'customer'
+        && request.resource.data.status == 'active'
+        && isValidString(request.resource.data.fullName, 120);
+      allow update: if (isOwner(userId)
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.status == resource.data.status) || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Categories: public read, admin write only
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Templates: public read active templates, admin write only
+    match /templates/{templateId} {
+      allow read: if resource.data.active == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // System Settings & Pricing: public read safe config, admin write only
+    match /systemSettings/{settingId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Coupons: read via authenticated verification or admin; write admin only
+    match /coupons/{couponId} {
+      allow read: if isSignedIn() || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // Private Invitations (Drafts & Owner Records)
+    match /invitations/{invitationId} {
+      allow read: if (isSignedIn() && resource.data.userId == request.auth.uid) || isAdmin();
+      allow create: if isSignedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'draft'
+        && isValidString(request.resource.data.title, 160);
+      allow update: if (isSignedIn()
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.userId == resource.data.userId
+        // Publishing and expiration status transitions must happen through trusted Cloud Functions
+        && (request.resource.data.status == resource.data.status || request.resource.data.status == 'draft'))
+        || isAdmin();
+      allow delete: if (isSignedIn() && resource.data.userId == request.auth.uid) || isAdmin();
+    }
+
+    // Public Read-Only Invitation Projection (No owner PII, blocked when expired/disabled)
+    match /publicInvitations/{slug} {
+      allow read: if resource.data.status == 'published'
+        && resource.data.expiresAtTimestamp > request.time;
+      allow write: if false; // Strictly Cloud Functions (Admin SDK) only
+    }
+
+    // Payments: read-only for owner or admin; strictly written by Cloud Functions after signature verification
+    match /payments/{paymentId} {
+      allow read: if (isSignedIn() && resource.data.userId == request.auth.uid) || isAdmin();
+      allow write: if false;
+    }
+
+    // Entitlements: read-only for owner or admin; strictly written by Cloud Functions after payment capture
+    match /entitlements/{entitlementId} {
+      allow read: if (isSignedIn() && resource.data.userId == request.auth.uid) || isAdmin();
+      allow write: if false;
+    }
+
+    // Audit Logs & Cleanup Logs: admin read only, server write only
+    match /auditLogs/{logId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /cleanupLogs/{logId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
