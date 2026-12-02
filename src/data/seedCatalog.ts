@@ -7,6 +7,17 @@ import type {
 } from '@/types/domain';
 import { BRAND_CONFIG } from '@/config/brand';
 
+import marigoldCourtyardJpg from '@/assets/templates/marigold-courtyard.jpg';
+import alabasterMinimalJpg from '@/assets/templates/alabaster-minimal.jpg';
+import confettiBirthdayPng from '@/assets/templates/confetti-birthday.png';
+import udaipurPalaceJpg from '@/assets/templates/udaipur-palace.jpg';
+import amritHeritageJpg from '@/assets/templates/amrit-heritage.jpg';
+import noorArabesqueJpg from '@/assets/templates/noor-arabesque.jpg';
+import provenceBotanicalJpg from '@/assets/templates/provence-botanical.jpg';
+import jubileeChampagneJpg from '@/assets/templates/jubilee-champagne.jpg';
+import kalashGrahPraveshSvg from '@/assets/templates/vectors/kalash-grah-pravesh.svg';
+import kintsugiGalaPng from '@/assets/templates/kintsugi-gala.png';
+
 const NOW_ISO = '2026-12-01T10:00:00.000Z';
 
 export const INITIAL_SYSTEM_SETTINGS: SystemSettingsRecord = {
@@ -129,22 +140,9 @@ export const INITIAL_CATEGORIES: CategoryDefinition[] = [
   },
 ];
 
-function svgPreviewDataUrl(title: string, bg: string, accent: string, textColor: string, motif: string): string {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800">
-    <rect width="600" height="800" fill="${bg}"/>
-    <rect x="28" y="28" width="544" height="744" rx="18" fill="none" stroke="${accent}" stroke-width="2" stroke-opacity="0.65"/>
-    <rect x="44" y="44" width="512" height="712" rx="12" fill="none" stroke="${accent}" stroke-width="1" stroke-opacity="0.35"/>
-    <text x="300" y="160" text-anchor="middle" font-family="Georgia,serif" font-size="18" letter-spacing="6" fill="${accent}">${motif}</text>
-    <circle cx="300" cy="330" r="88" fill="${accent}" fill-opacity="0.12" stroke="${accent}" stroke-width="1.5"/>
-    <text x="300" y="340" text-anchor="middle" font-family="Georgia,serif" font-size="34" font-weight="bold" fill="${textColor}">${title.slice(0, 18)}</text>
-    <line x1="210" y1="455" x2="390" y2="455" stroke="${accent}" stroke-width="1.5"/>
-    <text x="300" y="510" text-anchor="middle" font-family="sans-serif" font-size="15" letter-spacing="3" fill="${textColor}" fill-opacity="0.75">INVITESTUDIO EDITION</text>
-  </svg>`;
-  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
-}
-
 /**
- * Initial catalog contains EXACTLY 3 FREE templates + 7 Premium paid templates.
+ * Initial catalog contains EXACTLY 3 FREE templates + 7 Premium paid templates,
+ * pairing bespoke JPG/PNG stationery artworks with scalable Vector SVG illustrations.
  */
 export const INITIAL_TEMPLATES: TemplateDefinition[] = [
   // === 3 FREE TEMPLATES ===
@@ -168,7 +166,7 @@ export const INITIAL_TEMPLATES: TemplateDefinition[] = [
       mutedText: '#78716c',
       border: '#fed7aa',
     },
-    previewImageUrl: svgPreviewDataUrl('Marigold Suite', '#fffaf3', '#d97706', '#9a3412', 'CELEBRATE'),
+    previewImageUrl: marigoldCourtyardJpg,
     tier: 'free',
     priceInr: 0,
     isFree: true,
@@ -206,7 +204,7 @@ export const INITIAL_TEMPLATES: TemplateDefinition[] = [
       mutedText: '#57534e',
       border: '#e7e5e4',
     },
-    previewImageUrl: svgPreviewDataUrl('Alabaster Minimal', '#fafaf9', '#78716c', '#1c1917', 'MINIMALIST'),
+    previewImageUrl: alabasterMinimalJpg,
     tier: 'free',
     priceInr: 0,
     isFree: true,
@@ -244,7 +242,7 @@ export const INITIAL_TEMPLATES: TemplateDefinition[] = [
       mutedText: '#6b7280',
       border: '#fecdd3',
     },
-    previewImageUrl: svgPreviewDataUrl('Confetti Pop', '#fff5f5', '#f59e0b', '#be123c', 'BIRTHDAY'),
+    previewImageUrl: confettiBirthdayPng,
     tier: 'free',
     priceInr: 0,
     isFree: true,
@@ -284,7 +282,7 @@ export const INITIAL_TEMPLATES: TemplateDefinition[] = [
       mutedText: '#fde68a',
       border: '#92400e',
     },
-    previewImageUrl: svgPreviewDataUrl('Udaipur Velvet', '#2a0810', '#fbbf24', '#fef3c7', 'ROYAL WEDDING'),
+    previewImageUrl: udaipurPalaceJpg,
     tier: 'ultra-premium',
     priceInr: 299,
     isFree: false,
@@ -322,7 +320,7 @@ export const INITIAL_TEMPLATES: TemplateDefinition[] = [
       mutedText: '#d9f99d',
       border: '#a16207',
     },
-    previewImageUrl: svgPreviewDataUrl('Amritsar Heritage', '#062c22', '#eab308', '#f7fee7', 'ANAND KARAJ'),
+    previewImageUrl: amritHeritageJpg,
     tier: 'luxury',
     priceInr: 199,
     isFree: false,
@@ -360,7 +358,7 @@ export const INITIAL_TEMPLATES: TemplateDefinition[] = [
       mutedText: '#bae6fd',
       border: '#38bdf8',
     },
-    previewImageUrl: svgPreviewDataUrl('Noor Nikah', '#082f49', '#facc15', '#f8fafc', 'NIKAH'),
+    previewImageUrl: noorArabesqueJpg,
     tier: 'luxury',
     priceInr: 199,
     isFree: false,
@@ -398,7 +396,7 @@ export const INITIAL_TEMPLATES: TemplateDefinition[] = [
       mutedText: '#4d7c0f',
       border: '#d9f99d',
     },
-    previewImageUrl: svgPreviewDataUrl('Provence Vows', '#f4f7f2', '#365314', '#1a2e05', 'BOTANICAL'),
+    previewImageUrl: provenceBotanicalJpg,
     tier: 'advanced',
     priceInr: 99,
     isFree: false,
@@ -436,7 +434,7 @@ export const INITIAL_TEMPLATES: TemplateDefinition[] = [
       mutedText: '#d4d4d8',
       border: '#52525b',
     },
-    previewImageUrl: svgPreviewDataUrl('Champagne Jubilee', '#18181b', '#fbbf24', '#fafafa', 'ANNIVERSARY'),
+    previewImageUrl: jubileeChampagneJpg,
     tier: 'advanced',
     priceInr: 99,
     isFree: false,
@@ -458,7 +456,7 @@ export const INITIAL_TEMPLATES: TemplateDefinition[] = [
     id: 'tpl-paid-grah-pravesh',
     name: 'Kalash Griha Pravesh',
     slug: 'kalash-griha-pravesh',
-    description: 'Auspicious terracotta and turmeric suite crafted for Housewarming, Grah Pravesh, Baby Naming ceremonies, and Jain festivities.',
+    description: 'Auspicious terracotta and turmeric vector suite crafted for Housewarming, Grah Pravesh, Baby Naming ceremonies, and Jain festivities.',
     occasionGroup: 'other',
     categorySlug: 'other-events',
     culturalTags: ['Indian Traditional', 'Hindu', 'Jain', 'Buddhist'],
@@ -474,7 +472,7 @@ export const INITIAL_TEMPLATES: TemplateDefinition[] = [
       mutedText: '#9a3412',
       border: '#fed7aa',
     },
-    previewImageUrl: svgPreviewDataUrl('Grah Pravesh', '#fff7ed', '#c2410c', '#431407', 'BLESSINGS'),
+    previewImageUrl: kalashGrahPraveshSvg,
     tier: 'basic',
     priceInr: 49,
     isFree: false,
@@ -496,7 +494,7 @@ export const INITIAL_TEMPLATES: TemplateDefinition[] = [
     id: 'tpl-paid-kintsugi-gala',
     name: 'Kintsugi Executive Gala',
     slug: 'kintsugi-executive-gala',
-    description: 'Sculptural indigo and gold-seam layout for Business Launches, Corporate Events, East Asian celebrations, and African-inspired galas.',
+    description: 'Sculptural indigo and gold-seam PNG suite for Business Launches, Corporate Events, East Asian celebrations, and African-inspired galas.',
     occasionGroup: 'other',
     categorySlug: 'other-events',
     culturalTags: ['East Asian', 'African-inspired', 'Modern Luxury', 'Contemporary'],
@@ -512,7 +510,7 @@ export const INITIAL_TEMPLATES: TemplateDefinition[] = [
       mutedText: '#94a3b8',
       border: '#334155',
     },
-    previewImageUrl: svgPreviewDataUrl('Kintsugi Gala', '#0f172a', '#f59e0b', '#f8fafc', 'GALA'),
+    previewImageUrl: kintsugiGalaPng,
     tier: 'basic',
     priceInr: 49,
     isFree: false,

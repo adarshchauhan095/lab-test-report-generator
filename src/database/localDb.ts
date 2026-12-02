@@ -41,7 +41,7 @@ export class InviteStudioLocalDb extends Dexie {
 
   constructor() {
     super('InviteStudioDb');
-    this.version(1).stores({
+    this.version(2).stores({
       users: 'uid, email, role, status',
       credentials: 'uid, &email',
       categories: 'id, &slug, occasionGroup, active',
@@ -54,6 +54,9 @@ export class InviteStudioLocalDb extends Dexie {
       auditLogs: 'id, actorUid, targetType, createdAt',
       systemSettings: 'id',
       cleanupLogs: 'id, invitationId, status, executedAt',
+    }).upgrade(async (tx) => {
+      // Refresh default seeded template artwork assets cleanly on schema upgrade
+      await tx.table('templates').bulkPut(INITIAL_TEMPLATES);
     });
   }
 }

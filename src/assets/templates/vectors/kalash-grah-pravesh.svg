@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800" fill="none">
+  <defs>
+    <linearGradient id="sandal" x1="0" y1="0" x2="600" y2="800" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fff7ed"/>
+      <stop offset="50%" stop-color="#ffedd5"/>
+      <stop offset="100%" stop-color="#fed7aa"/>
+    </linearGradient>
+    <radialGradient id="diyaGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#facc15" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#ea580c" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="800" fill="url(#sandal)"/>
+  <rect x="26" y="26" width="548" height="748" rx="18" stroke="#c2410c" stroke-width="2.5" stroke-opacity="0.65"/>
+  <rect x="40" y="40" width="520" height="720" rx="12" stroke="#ca8a04" stroke-width="1.2" stroke-dasharray="6 4"/>
+  <!-- Top Mango Leaf & Marigold Toran Garland -->
+  <path d="M40 72 Q170 112 300 78 Q430 112 560 72" stroke="#c2410c" stroke-width="2.5" fill="none"/>
+  <g fill="#15803d" fill-opacity="0.8">
+    <ellipse cx="90" cy="96" rx="10" ry="22" transform="rotate(-10 90 96)"/>
+    <ellipse cx="150" cy="108" rx="10" ry="22" transform="rotate(-4 150 108)"/>
+    <ellipse cx="215" cy="106" rx="10" ry="22" transform="rotate(4 215 106)"/>
+    <ellipse cx="385" cy="106" rx="10" ry="22" transform="rotate(-4 385 106)"/>
+    <ellipse cx="450" cy="108" rx="10" ry="22" transform="rotate(4 450 108)"/>
+    <ellipse cx="510" cy="96" rx="10" ry="22" transform="rotate(10 510 96)"/>
+  </g>
+  <g fill="#f59e0b">
+    <circle cx="120" cy="90" r="14"/>
+    <circle cx="182" cy="96" r="14"/>
+    <circle cx="250" cy="88" r="14"/>
+    <circle cx="300" cy="82" r="18" fill="#ea580c"/>
+    <circle cx="350" cy="88" r="14"/>
+    <circle cx="418" cy="96" r="14"/>
+    <circle cx="480" cy="90" r="14"/>
+  </g>
+  <!-- Bottom Lotus & Glowing Diyas -->
+  <circle cx="110" cy="690" r="65" fill="url(#diyaGlow)"/>
+  <circle cx="490" cy="690" r="65" fill="url(#diyaGlow)"/>
+  <path d="M84 712 C94 732 126 732 136 712 Z" fill="#b45309"/>
+  <path d="M110 676 C100 692 100 704 110 710 C120 704 120 692 110 676 Z" fill="#facc15"/>
+  <path d="M464 712 C474 732 506 732 516 712 Z" fill="#b45309"/>
+  <path d="M490 676 C480 692 480 704 490 710 C500 704 500 692 490 676 Z" fill="#facc15"/>
+  <!-- Center Lotus Emblem -->
+  <g opacity="0.22" transform="translate(300, 680)">
+    <path d="M0 -44 C-14 -16 -14 14 0 36 C14 14 14 -16 0 -44 Z" fill="#be185d"/>
+    <path d="M0 32 C-28 22 -40 -2 -30 -24 C-16 -10 -8 10 0 32 Z" fill="#db2777"/>
+    <path d="M0 32 C28 22 40 -2 30 -24 C16 -10 8 10 0 32 Z" fill="#db2777"/>
+  </g>
+</svg>

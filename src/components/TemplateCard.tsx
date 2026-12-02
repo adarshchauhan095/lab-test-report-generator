@@ -31,7 +31,13 @@ export function TemplateCard({ template, onPreview, onSelect, selected }: Templa
           src={template.previewImageUrl}
           alt={`${template.name} template preview`}
           loading="lazy"
-          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+        />
+
+        {/* Subtle interactive shimmer sweep on hover */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-gradient-to-tr from-transparent via-white/15 to-transparent"
         />
 
         {/* Top Badges */}

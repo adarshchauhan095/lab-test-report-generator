@@ -11,6 +11,14 @@ import { getLanguageMeta, getTranslation, isRtlLanguage } from '@/config/i18n';
 import { formatLocaleDate, isValidSafeExternalUrl } from '@/utils/security';
 import { getCountdownParts } from '@/utils/expiration';
 import { InvitationAnimationLayer } from './InvitationAnimationLayer';
+import {
+  VectorCornerOrnaments,
+  VectorMonogramSeal,
+  resolveTemplateOrnament,
+} from '@/components/ornaments/TemplateOrnaments';
+import royalArchSvg from '@/assets/templates/vectors/royal-arch.svg';
+import botanicalDividerSvg from '@/assets/templates/vectors/botanical-divider.svg';
+import islamicStarSvg from '@/assets/templates/vectors/islamic-star.svg';
 
 interface InvitationRendererProps {
   template: TemplateDefinition;
@@ -21,10 +29,22 @@ interface InvitationRendererProps {
   viewportMode?: 'mobile' | 'desktop';
 }
 
+function getInitials(details: InvitationEventDetails): string {
+  if (details.coupleNames?.partnerOne && details.coupleNames?.partnerTwo) {
+    return `${details.coupleNames.partnerOne.charAt(0).toUpperCase()}&${details.coupleNames.partnerTwo
+      .charAt(0)
+      .toUpperCase()}`;
+  }
+  if (details.birthdayPersonName) {
+    return details.birthdayPersonName.slice(0, 2).toUpperCase();
+  }
+  return (details.title || 'IS').slice(0, 2).toUpperCase();
+}
+
 /**
  * SINGLE UNIFIED INVITATION RENDERING ENGINE.
- * Used identically across Template Preview, Live Editor Preview,
- * Full-Screen Preview, and Public Shareable Pages (/i/:slug).
+ * Combines template JPG/PNG backdrop photography, crisp SVG vector ornaments,
+ * dynamic monogram seals, Framer Motion + GSAP animations, and real-time countdowns.
  */
 export function InvitationRenderer({
   template,
@@ -39,6 +59,7 @@ export function InvitationRenderer({
   const rtl = isRtlLanguage(designConfig.language);
   const accentColor = designConfig.customAccentHex || template.palette.accent;
   const palette = template.palette;
+  const ornamentVariant = resolveTemplateOrnament(template);
 
   const [countdown, setCountdown] = useState(() =>
     getCountdownParts(eventDetails.date, eventDetails.startTime)
@@ -61,6 +82,7 @@ export function InvitationRenderer({
 
   const heroPhoto = photos.find((p) => p.role === 'hero' || p.role === 'couple') || photos[0];
   const galleryPhotos = photos.filter((p) => p.id !== heroPhoto?.id);
+  const initials = getInitials(eventDetails);
 
   const fontHeadingClass =
     designConfig.fontStyle === 'editorial-serif' ? 'font-display' : 'font-sans-ui';
@@ -75,6 +97,7 @@ export function InvitationRenderer({
       <InvitationAnimationLayer
         style={template.animationStyle}
         accentHex={accentColor}
+        backgroundUrl={template.previewImageUrl}
         animationEnabled={designConfig.animationEnabled}
         musicEnabled={designConfig.musicEnabled}
         openButtonLabel={t.openInvitation}
@@ -89,14 +112,51 @@ export function InvitationRenderer({
             borderColor: accentColor,
           }}
         >
-          {/* Decorative Inner Border */}
+          {/* Bespoke Template JPG / PNG Artwork Backdrop Frame */}
+          {template.previewImageUrl && (
+            <img
+              src={template.previewImageUrl}
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-35"
+            />
+          )}
+
+          {/* Inner Stationery Sheet with Frosting & Vector Ornaments */}
           <div
-            className="m-3 sm:m-5 rounded-xl border p-5 sm:p-10 space-y-8 relative"
+            className="m-3 sm:m-6 rounded-xl border p-5 sm:p-10 space-y-7 relative backdrop-blur-[2px] shadow-inner"
             style={{
-              backgroundColor: palette.surface,
+              backgroundColor: `${palette.surface}eb`,
               borderColor: palette.border,
             }}
           >
+            {/* Top Vector SVG Ornaments */}
+            <VectorCornerOrnaments
+              variant={ornamentVariant}
+              accentColor={accentColor}
+              primaryColor={palette.primary}
+            />
+
+            {/* Featured Vector Illustration Banner for Cultural Suites */}
+            {ornamentVariant === 'royal-arch' && (
+              <img src={royalArchSvg} alt="" aria-hidden="true" className="mx-auto w-48 h-14 opacity-90" />
+            )}
+            {ornamentVariant === 'botanical-wreath' && (
+              <img src={botanicalDividerSvg} alt="" aria-hidden="true" className="mx-auto w-48 h-12 opacity-90" />
+            )}
+            {ornamentVariant === 'arabesque-dome' && (
+              <img src={islamicStarSvg} alt="" aria-hidden="true" className="mx-auto w-14 h-14 opacity-90" />
+            )}
+
+            {/* Dynamic Monogram Crest */}
+            <div className="flex justify-center">
+              <VectorMonogramSeal
+                initials={initials}
+                accentColor={accentColor}
+                primaryColor={palette.primary}
+              />
+            </div>
+
             {/* Customizable Religious / Blessing Heading */}
             {designConfig.religiousMotifLabel?.trim() && (
               <p
@@ -122,14 +182,16 @@ export function InvitationRenderer({
                 {t.cordiallyInvite}
               </p>
 
-              <h1
+              <motion.h1
+                initial={designConfig.animationEnabled ? { opacity: 0, y: 10 } : false}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.65, delay: 0.1 }}
                 className={`${fontHeadingClass} text-3xl sm:text-5xl font-bold leading-tight tracking-tight`}
                 style={{ color: palette.primary }}
               >
                 {primaryHeadline}
-              </h1>
+              </motion.h1>
 
-              {/* Occasion-specific milestone badges */}
               {eventDetails.occasionGroup === 'birthdays' && eventDetails.birthdayAge !== undefined && (
                 <div
                   className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold border"
@@ -161,13 +223,13 @@ export function InvitationRenderer({
               )}
             </header>
 
-            {/* Primary Portrait / Hero Photo */}
-            {heroPhoto && (
+            {/* Primary Portrait / Artwork Showcase Frame */}
+            {heroPhoto ? (
               <motion.div
-                initial={designConfig.animationEnabled ? { opacity: 0, scale: 0.96 } : false}
+                initial={designConfig.animationEnabled ? { opacity: 0, scale: 0.94 } : false}
                 animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.6 }}
-                className="mx-auto max-w-sm rounded-xl overflow-hidden border shadow-md aspect-[4/3]"
+                transition={{ duration: 0.65 }}
+                className="mx-auto max-w-sm rounded-2xl overflow-hidden border-2 shadow-xl aspect-[4/3]"
                 style={{ borderColor: accentColor }}
               >
                 <img
@@ -180,9 +242,24 @@ export function InvitationRenderer({
                   }}
                 />
               </motion.div>
+            ) : (
+              template.previewImageUrl && (
+                <motion.div
+                  initial={designConfig.animationEnabled ? { opacity: 0, scale: 0.96 } : false}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.6 }}
+                  className="mx-auto max-w-xs rounded-2xl overflow-hidden border shadow-md aspect-[16/9]"
+                  style={{ borderColor: palette.border }}
+                >
+                  <img
+                    src={template.previewImageUrl}
+                    alt={`${template.name} artwork`}
+                    className="w-full h-full object-cover"
+                  />
+                </motion.div>
+              )
             )}
 
-            {/* Narrative / Description */}
             {eventDetails.description && (
               <p
                 className="text-center text-sm sm:text-base leading-relaxed max-w-lg mx-auto"
@@ -192,9 +269,9 @@ export function InvitationRenderer({
               </p>
             )}
 
-            {/* Save the Date + Live Countdown */}
+            {/* Save the Date + Animated Countdown */}
             <section
-              className="rounded-xl border p-5 text-center space-y-4"
+              className="rounded-xl border p-5 text-center space-y-4 shadow-xs"
               style={{
                 borderColor: palette.border,
                 backgroundColor: palette.background,
@@ -228,9 +305,10 @@ export function InvitationRenderer({
                       { val: countdown.minutes, label: t.minutes },
                       { val: countdown.seconds, label: t.seconds },
                     ].map((box) => (
-                      <div
+                      <motion.div
                         key={box.label}
-                        className="rounded-lg border py-2 px-1"
+                        whileHover={designConfig.animationEnabled ? { y: -2, scale: 1.04 } : undefined}
+                        className="rounded-lg border py-2 px-1 transition-shadow"
                         style={{ borderColor: palette.border, backgroundColor: palette.surface }}
                       >
                         <div className="text-lg sm:text-xl font-bold" style={{ color: palette.primary }}>
@@ -239,7 +317,7 @@ export function InvitationRenderer({
                         <div className="text-[10px] uppercase" style={{ color: palette.mutedText }}>
                           {box.label}
                         </div>
-                      </div>
+                      </motion.div>
                     ))}
                   </div>
                 </div>
@@ -256,9 +334,14 @@ export function InvitationRenderer({
                   {t.celebrationSchedule}
                 </h2>
                 <div className="space-y-2.5">
-                  {eventDetails.functions.map((fn) => (
-                    <div
+                  {eventDetails.functions.map((fn, idx) => (
+                    <motion.div
                       key={fn.id}
+                      initial={designConfig.animationEnabled ? { opacity: 0, x: rtl ? 12 : -12 } : false}
+                      whileInView={{ opacity: 1, x: 0 }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 0.4, delay: idx * 0.08 }}
+                      whileHover={designConfig.animationEnabled ? { scale: 1.01 } : undefined}
                       className="rounded-xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                       style={{ borderColor: palette.border, backgroundColor: palette.background }}
                     >
@@ -284,7 +367,7 @@ export function InvitationRenderer({
                           <span>{fn.venue}</span>
                         </div>
                       </div>
-                    </div>
+                    </motion.div>
                   ))}
                 </div>
               </section>
@@ -329,9 +412,10 @@ export function InvitationRenderer({
                 </h2>
                 <div className="grid grid-cols-2 gap-3">
                   {galleryPhotos.map((photo) => (
-                    <div
+                    <motion.div
                       key={photo.id}
-                      className="rounded-xl overflow-hidden border aspect-square"
+                      whileHover={designConfig.animationEnabled ? { scale: 1.03 } : undefined}
+                      className="rounded-xl overflow-hidden border aspect-square shadow-xs"
                       style={{ borderColor: palette.border }}
                     >
                       <img
@@ -343,7 +427,7 @@ export function InvitationRenderer({
                           objectPosition: `${photo.position.x}% ${photo.position.y}%`,
                         }}
                       />
-                    </div>
+                    </motion.div>
                   ))}
                 </div>
               </section>

@@ -72,11 +72,14 @@ describe('End-to-End Catalog Filtering, Rules Audit & Lifecycle', () => {
     expect(isInvitationExpired({ status: 'published', expiresAtTimestamp: res.expiresAtTimestamp }, res.expiresAtTimestamp + 1000)).toBe(true);
   });
 
-  it('ensures paid templates have strictly positive server-configured prices', () => {
+  it('ensures paid templates have strictly positive server-configured prices and all templates carry valid JPG/PNG/SVG artwork', () => {
     const paid = INITIAL_TEMPLATES.filter((t) => !t.isFree);
     expect(paid.length).toBeGreaterThanOrEqual(5);
     for (const tpl of paid) {
       expect(tpl.priceInr).toBeGreaterThan(0);
+    }
+    for (const tpl of INITIAL_TEMPLATES) {
+      expect(tpl.previewImageUrl).toMatch(/(\.jpg|\.jpeg|\.png|\.svg|data:image\/svg\+xml)/i);
     }
   });
 });
